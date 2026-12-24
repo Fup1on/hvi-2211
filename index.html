@@ -45,15 +45,14 @@
             <!-- 
                 Сама скрытая кнопка скачивания.
                 Зашита во фразу "откройте тему".
-                Обязательно положи файл document.pdf в ту же папку, где лежит этот index.html!
+                Обязательно положи файлы project.docx и instrukciy.docx в ту же папку, где лежит этот index.html!
             -->
-            <a href="project.docx" download="project.docx" class="stealth-link" id="hiddenDownloadLink" aria-label="Скачать документ">откройте тему</ a>
-            <a href="instrukciy.docx" download="instrukciy.docx" class="stealth-link" id="hiddenDownloadLink" aria-label="Скачать документ">откройте тему</ a>                                                                                                                                        a>
+            <a href="#" class="stealth-link" id="hiddenDownloadLink" aria-label="Скачать документы">откройте тему</a>
         </p>
 
         <!-- Ненавязчивое уведомление, которое появится на пару секунд после клика (без использования alert) -->
         <div id="statusToast" class="opacity-0 pointer-events-none transition-opacity duration-500 text-xs text-neutral-400 dark:text-neutral-600 pt-6">
-            Загрузка файла началась...
+            Загрузка файлов началась...
         </div>
     </main>
 
@@ -68,16 +67,47 @@
 
     <script>
         /**
-         * Логика показа аккуратного уведомления при нажатии на скрытую ссылку.
-         * Это не мешает стандартному скачиванию файла через браузер, а лишь дает тихую обратную связь.
+         * Логика скачивания нескольких файлов по одному клику
+         * и показа аккуратного уведомления.
          */
         document.addEventListener('DOMContentLoaded', () => {
             const downloadLink = document.getElementById('hiddenDownloadLink');
             const statusToast = document.getElementById('statusToast');
             let toastTimeout;
 
+            // Список файлов, которые нужно скачать
+            const filesToDownload = [
+                'project.docx',
+                'instrukciy.docx'
+            ];
+
+            /**
+             * Вспомогательная функция для запуска скачивания одного файла
+             * @param {string} fileName - имя файла или путь к нему
+             */
+            function triggerDownload(fileName) {
+                const tempLink = document.createElement('a');
+                tempLink.href = fileName;
+                tempLink.download = fileName;
+                tempLink.style.display = 'none';
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                document.body.removeChild(tempLink);
+            }
+
             if (downloadLink && statusToast) {
-                downloadLink.addEventListener('click', () => {
+                downloadLink.addEventListener('click', (event) => {
+                    // Отменяем стандартный переход по ссылке "#"
+                    event.preventDefault();
+
+                    // Запускаем скачивание файлов с небольшой задержкой (300 мс),
+                    // чтобы браузер корректно обработал множественную загрузку
+                    filesToDownload.forEach((file, index) => {
+                        setTimeout(() => {
+                            triggerDownload(file);
+                        }, index * 300);
+                    });
+
                     // Показываем уведомление
                     statusToast.classList.remove('opacity-0');
                     statusToast.classList.add('opacity-100');
