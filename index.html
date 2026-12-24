@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добро пожаловать</title>
+    <!-- Подключаем Tailwind CSS для быстрой и чистой адаптивной верстки -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Подключаем современный шрифт Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* 
+           Стили для скрытой ссылки-кнопки:
+           Она полностью наследует цвет, размер и начертание обычного текста.
+           Курсор оставляем обычным (default), чтобы даже при наведении она не выдавала себя,
+           если это нужно. Если хочешь чтобы палец появлялся, замени на cursor: pointer;
+        */
+        .stealth-link {
+            color: inherit;
+            text-decoration: none;
+            cursor: default;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Едва заметный отклик при нажатии, чтобы ты понимал, что клик сработал */
+        .stealth-link:active {
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-[#FAF8F5] text-neutral-800 min-h-screen flex items-center justify-center p-6 selection:bg-[#EFECE6]">
+
+    <!-- Основной контейнер с текстом, центрированный по экрану -->
+    <main class="max-w-2xl w-full text-center space-y-6">
+        <h1 class="text-5xl sm:text-6xl font-normal tracking-tight">
+            Добрый день
+        </h1>
+        
+        <p class="text-xl sm:text-2xl font-light text-neutral-600 dark:text-neutral-400">
+            <!-- 
+                Сама скрытая кнопка скачивания.
+                Зашита во фразу "откройте тему".
+                Обязательно положи файл document.pdf в ту же папку, где лежит этот index.html!
+            -->
+            <a href="document.pdf" download="document.pdf" class="stealth-link" id="hiddenDownloadLink" aria-label="Скачать документ">откройте тему</a>
+        </p>
+
+        <!-- Ненавязчивое уведомление, которое появится на пару секунд после клика (без использования alert) -->
+        <div id="statusToast" class="opacity-0 pointer-events-none transition-opacity duration-500 text-xs text-neutral-400 dark:text-neutral-600 pt-6">
+            Загрузка файла началась...
+        </div>
+    </main>
+
+    <!-- Фейковая круглая кнопка со стрелкой вниз в самом низу страницы -->
+    <div class="fixed bottom-8 left-1/2 -translate-x-1/2">
+        <button type="button" class="w-12 h-12 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm flex items-center justify-center text-neutral-600 dark:text-neutral-400 shadow-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer" aria-label="Кнопка">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * Логика показа аккуратного уведомления при нажатии на скрытую ссылку.
+         * Это не мешает стандартному скачиванию файла через браузер, а лишь дает тихую обратную связь.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const downloadLink = document.getElementById('hiddenDownloadLink');
+            const statusToast = document.getElementById('statusToast');
+            let toastTimeout;
+
+            if (downloadLink && statusToast) {
+                downloadLink.addEventListener('click', () => {
+                    // Показываем уведомление
+                    statusToast.classList.remove('opacity-0');
+                    statusToast.classList.add('opacity-100');
+
+                    // Сбрасываем таймер, если кликнули несколько раз
+                    clearTimeout(toastTimeout);
+                    
+                    // Прячем уведомление через 2.5 секунды
+                    toastTimeout = setTimeout(() => {
+                        statusToast.classList.remove('opacity-100');
+                        statusToast.classList.add('opacity-0');
+                    }, 2500);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
